@@ -2,3 +2,4 @@
 - [Merge_Sort_Practice_Problems.pdf](Merge_Sort_Practice_Problems.pdf)
 - [Max_Min_Practice_Problems.pdf](Max_Min_Practice_Problems.pdf)
 - [Recursion_Problem_List.pdf](Recursion_Problem_List.pdf)
+- [DSA_Lab_Exam_Study_Guide.pdf](DSA_Lab_Exam_Study_Guide.pdf)
