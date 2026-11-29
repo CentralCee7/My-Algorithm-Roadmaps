@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dsaplus — Code & PDF Viewer</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --hover: #1f242c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    aside {
+      width: 300px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      font-size: 18px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    header a {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    header a:hover { color: var(--accent); }
+    #search {
+      margin: 10px 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    #file-list {
+      flex: 1;
+      overflow-y: auto;
+      list-style: none;
+      padding-bottom: 20px;
+    }
+    .section-title {
+      padding: 10px 14px 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .file-item {
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 3px solid transparent;
+    }
+    .file-item:hover { background: var(--hover); }
+    .file-item.active {
+      background: var(--hover);
+      border-left-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .toolbar {
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toolbar h2 { font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .toolbar-actions { display: flex; gap: 8px; }
+    button, .btn {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover, .btn:hover { background: #30363d; }
+    #viewer {
+      flex: 1;
+      overflow: auto;
+      padding: 20px;
+    }
+    pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      white-space: pre;
+      tab-size: 4;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <header>
+      <h1>CentralCee7 / dsaplus</h1>
+      <a href="https://github.com/CentralCee7/dsaplus" target="_blank">Open on GitHub ↗</a>
+    </header>
+    <input type="text" id="search" placeholder="Filter files..." />
+    <ul id="file-list"></ul>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <h2 id="current-filename">Select a file</h2>
+      <div class="toolbar-actions">
+        <button id="copy-btn" style="display:none;">Copy Code</button>
+        <a id="raw-btn" class="btn" target="_blank" style="display:none;">Open Raw / Download</a>
+      </div>
+    </div>
+    <div id="viewer">
+      <pre id="code-content">Click any C++ file or PDF on the left to view it.</pre>
+    </div>
+  </main>
+
+  <script>
+    const pdfFiles = [
+      "DSA_Lab_Exam_Study_Guide.pdf",
+      "Divide_and_Conquer_28_Practice_Variations.pdf",
+      "Merge_Sort_Practice_Problems.pdf",
+      "Max_Min_Practice_Problems.pdf",
+      "Recursion_Problem_List.pdf"
+    ];
+
+    const cppFiles = [
+      "problemsolve/1as.cpp",
+      "problemsolve/2as.cpp",
+      "problemsolve/3as.cpp",
+      "problemsolve/1fk.cpp",
+      "problemsolve/2fk.cpp",
+      "problemsolve/3fk.cpp",
+      "problemsolve/1ms.cpp",
+      "problemsolve/2ms.cpp",
+      "problemsolve/3ms.cpp",
+      "problemsolve/1qs.cpp",
+      "problemsolve/2qs.cpp",
+      "problemsolve/3qs.cpp",
+      "accquicksort.cpp",
+      "activityprobl1.cpp",
+      "activityselect.cpp",
+      "cat1.cpp",
+      "cat12.cpp",
+      "cat13.cpp",
+      "cat14.cpp",
+      "cat2.cpp",
+      "cat22.cpp",
+      "cat23.cpp",
+      "cat24.cpp",
+      "cat3.cpp",
+      "cat32.cpp",
+      "cat33.cpp",
+      "cat34.cpp",
+      "cat4.cpp",
+      "cat42.cpp",
+      "cat43.cpp",
+      "cat44.cpp",
+      "cat5.cpp",
+      "cat52.cpp",
+      "cat53.cpp",
+      "cat54.cpp",
+      "cat6.cpp",
+      "cat62.cpp",
+      "cat63.cpp",
+      "cat64.cpp",
+      "cat7.cpp",
+      "cat72.cpp",
+      "cat73.cpp",
+      "cat74.cpp",
+      "climbstairs.cpp",
+      "climbstairs2.cpp",
+      "decendingquicksort.cpp",
+      "devideandconq.cpp",
+      "digitsum.cpp",
+      "factorial.cpp",
+      "findmax.cpp",
+      "fracprob1.cpp",
+      "knapsack.cpp",
+      "maxsub.cpp",
+      "maxsubdevprob1.cpp",
+      "maxsubdevprob2.cpp",
+      "mergeSort.cpp",
+      "merging.cpp",
+      "minmax.cpp",
+      "minmaxprob1.cpp",
+      "moja.cpp",
+      "recminesolve.cpp",
+      "recursionSolve.cpp",
+      "submissionLog.cpp"
+    ];
+
+    const fileListEl = document.getElementById("file-list");
+    const searchEl = document.getElementById("search");
+    const viewerEl = document.getElementById("viewer");
+    const titleEl = document.getElementById("current-filename");
+    const copyBtn = document.getElementById("copy-btn");
+    const rawBtn = document.getElementById("raw-btn");
+    let currentCode = "";
+
+    function renderList(filter = "") {
+      fileListEl.innerHTML = "";
+      const q = filter.toLowerCase();
+
+      const addSection = (title, items, isPdf) => {
+        const filtered = items.filter(f => f.toLowerCase().includes(q));
+        if (!filtered.length) return;
+        const sec = document.createElement("li");
+        sec.className = "section-title";
+        sec.textContent = title;
+        fileListEl.appendChild(sec);
+
+        filtered.forEach(file => {
+          const li = document.createElement("li");
+          li.className = "file-item";
+          li.textContent = file;
+          li.onclick = () => loadFile(file, isPdf, li);
+          fileListEl.appendChild(li);
+        });
+      };
+
+      addSection("PDF Guides", pdfFiles, true);
+      addSection("C++ Solutions", cppFiles, false);
+    }
+
+    async function loadFile(file, isPdf, el) {
+      document.querySelectorAll(".file-item").forEach(i => i.classList.remove("active"));
+      if (el) el.classList.add("active");
+      titleEl.textContent = file;
+      rawBtn.style.display = "inline-block";
+      rawBtn.href = file;
+
+      if (isPdf) {
+        copyBtn.style.display = "none";
+        viewerEl.innerHTML = `<iframe src="${file}"></iframe>`;
+      } else {
+        copyBtn.style.display = "inline-block";
+        viewerEl.innerHTML = `<pre id="code-content">Loading ${file}...</pre>`;
+        try {
+          const res = await fetch(file);
+          currentCode = await res.text();
+          const pre = document.createElement("pre");
+          pre.textContent = currentCode;
+          viewerEl.innerHTML = "";
+          viewerEl.appendChild(pre);
+        } catch (err) {
+          viewerEl.innerHTML = `<pre>Error loading file: ${err.message}</pre>`;
+        }
+      }
+    }
+
+    copyBtn.onclick = async () => {
+      await navigator.clipboard.writeText(currentCode);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => (copyBtn.textContent = "Copy Code"), 1500);
+    };
+
+    searchEl.oninput = (e) => renderList(e.target.value);
+    renderList();
+    loadFile(cppFiles[0], false, fileListEl.querySelectorAll(".file-item")[pdfFiles.length]);
+  </script>
+</body>
+</html>
